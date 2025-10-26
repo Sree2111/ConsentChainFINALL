@@ -1,0 +1,116 @@
+Project Goal:
+Build ConsentChain, a consent management system that allows users to give, revoke, and track consents. Maximize PostgreSQL database usage (tables, functions, triggers, views) and minimize backend logic. No ORM (SQLAlchemy). Python/Flask will only act as a thin API layer to expose database functionality.
+
+Project Structure:
+
+consentchain/
+    app.py              # Minimal API endpoints
+    db_setup.sql        # Tables, stored procedures, triggers, views
+    requirements.txt    # Flask + psycopg2
+    templates/          # Optional minimal HTML
+    static/             # Optional
+
+
+Database Requirements (PostgreSQL):
+
+1. Tables
+
+users
+
+id (primary key, serial)
+
+username (unique, varchar)
+
+email (unique, varchar)
+
+role (varchar, default 'user')
+
+consents
+
+id (primary key, serial)
+
+user_id (foreign key to users)
+
+consent_type (varchar)
+
+status (varchar, default 'active')
+
+created_at (timestamp, default now)
+
+expires_at (timestamp)
+
+audit_log
+
+id (primary key, serial)
+
+consent_id (foreign key to consents)
+
+action (varchar)
+
+action_time (timestamp, default now)
+
+2. Stored Procedures / Functions
+
+add_user(username, email, role) → adds a new user.
+
+add_consent(user_id, consent_type, expires_at) → adds a new consent.
+
+revoke_consent(consent_id) → revokes a consent.
+
+get_active_consents(user_id) → returns all active consents for a user.
+
+get_expiring_consents(days) → returns consents expiring in the next X days.
+
+3. Triggers
+
+Trigger on consents table for AFTER INSERT/UPDATE/DELETE to log actions in audit_log.
+
+4. Views
+
+dashboard_active_consents → number of active consents per user.
+
+dashboard_expiring_consents → consents expiring in next 7 days.
+
+5. Minimal Flask API (app.py)
+
+/active-consents/<user_id> → calls get_active_consents(user_id) and returns JSON.
+
+/expiring-consents/<days> → calls get_expiring_consents(days) and returns JSON.
+
+Requirements:
+
+Flask
+psycopg2-binary
+
+
+Connect to PostgreSQL directly using psycopg2.
+
+No ORM. Business logic is fully in the database.
+
+6. Project Achievements
+
+Full consent lifecycle: give, revoke, track.
+
+Automatic audit logging of all actions.
+
+Database-driven analytics for dashboards and reports.
+
+Filtering/searching by user, type, status, or date.
+
+Minimal backend code; database handles all core logic.
+
+Fully extensible for future UI, authentication, or role-based permissions.
+
+Instructions for Replit AI:
+
+Generate all SQL first in db_setup.sql (tables, functions, triggers, views).
+
+Then generate app.py exposing API endpoints for the stored procedures.
+
+Make it modular, testable, and runnable.
+
+Only use raw SQL; do not use SQLAlchemy.
+
+Include example data inserts for testing.
+
+Ensure requirements.txt contains Flask and psycopg2.
